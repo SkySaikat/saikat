@@ -3,7 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Briefcase, CornerDownLeft, Download, HelpCircle, Mail, Sparkles, User } from "lucide-react";
+import {
+  Plus,
+  Briefcase,
+  CornerDownLeft,
+  Download,
+  HelpCircle,
+  Mail,
+  Sparkles,
+  User,
+  X,
+} from "lucide-react";
 import { PALETTE_EVENT } from "./palette-bus";
 import { SITE } from "@/lib/content";
 
@@ -17,8 +27,9 @@ export const SUGGESTIONS = [
 ];
 
 const ERRORS: Record<string, string> = {
-  not_configured: `My AI twin is offline right now (no Gemini key on this server yet). Email me at ${SITE.email} and the real me will answer.`,
-  rate_limited: "That is a lot of questions in a short time. Give it a few minutes, or email me directly.",
+  not_configured: `My AI assistant is unavailable right now. Email me at ${SITE.email} and I will answer personally.`,
+  rate_limited:
+    "That is a lot of questions in a short time. Give it a few minutes, or email me directly.",
   default: `Something went wrong on my side. Try again, or reach me at ${SITE.email}.`,
 };
 
@@ -46,6 +57,7 @@ export default function CommandPalette() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const messagesRef = useRef<Msg[]>([]);
@@ -61,8 +73,15 @@ export default function CommandPalette() {
     if (!question) return;
     setInput("");
 
-    const history: Msg[] = [...messagesRef.current.filter((m) => !m.error), { role: "user", content: question }];
-    setMessages([...messagesRef.current, { role: "user", content: question }, { role: "assistant", content: "" }]);
+    const history: Msg[] = [
+      ...messagesRef.current.filter((m) => !m.error),
+      { role: "user", content: question },
+    ];
+    setMessages([
+      ...messagesRef.current,
+      { role: "user", content: question },
+      { role: "assistant", content: "" },
+    ]);
     setBusy(true);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -70,7 +89,9 @@ export default function CommandPalette() {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({
+          messages: history.map(({ role, content }) => ({ role, content })),
+        }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
@@ -84,12 +105,22 @@ export default function CommandPalette() {
         const { done, value } = await reader.read();
         if (done) break;
         text += decoder.decode(value, { stream: true });
-        setMessages((m) => [...m.slice(0, -1), { role: "assistant", content: text }]);
+        setMessages((m) => [
+          ...m.slice(0, -1),
+          { role: "assistant", content: text },
+        ]);
       }
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
       const code = (e as Error).message;
-      setMessages((m) => [...m.slice(0, -1), { role: "assistant", content: ERRORS[code] ?? ERRORS.default, error: true }]);
+      setMessages((m) => [
+        ...m.slice(0, -1),
+        {
+          role: "assistant",
+          content: ERRORS[code] ?? ERRORS.default,
+          error: true,
+        },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -119,14 +150,35 @@ export default function CommandPalette() {
 
   useEffect(() => {
     if (!open) return;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     document.documentElement.style.overflow = "hidden";
     const id = setTimeout(() => inputRef.current?.focus(), 60);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key !== "Tab") return;
+      const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), a[href], [tabindex="0"]',
+      );
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       clearTimeout(id);
       window.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = "";
+      previousFocus?.focus();
     };
   }, [open, close]);
 
@@ -168,9 +220,18 @@ export default function CommandPalette() {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[9200] flex items-start justify-center px-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={close} />
+        <motion.div
+          className="fixed inset-0 z-[9200] flex items-start justify-center px-4 pt-[12vh]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            onClick={close}
+          />
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Ask Saikat's AI twin"
@@ -197,13 +258,25 @@ export default function CommandPalette() {
                 maxLength={600}
                 aria-label="Your question"
               />
-              <kbd className="hidden rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-muted sm:block">esc</kbd>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close AI assistant"
+                className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-white/10 hover:text-ink"
+              >
+                <X className="size-4" />
+              </button>
             </form>
 
-            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div
+              ref={scrollRef}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+            >
               {messages.length === 0 ? (
                 <div className="p-3">
-                  <p className="px-3 pb-2 pt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-dim">Ask</p>
+                  <p className="px-3 pb-2 pt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-dim">
+                    Ask
+                  </p>
                   {SUGGESTIONS.map((s) => (
                     <button
                       key={s}
@@ -211,13 +284,19 @@ export default function CommandPalette() {
                       className="group flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] text-ink/85 hover:bg-white/[0.06]"
                     >
                       {s}
-                      <ArrowRight className="size-3.5 text-dim opacity-0 transition group-hover:opacity-100" />
+                      <Plus className="size-3.5 text-dim opacity-0 transition group-hover:opacity-100" />
                     </button>
                   ))}
-                  <p className="px-3 pb-2 pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-dim">Go</p>
+                  <p className="px-3 pb-2 pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-dim">
+                    Go
+                  </p>
                   <div className="grid gap-1 sm:grid-cols-2">
                     {actions.map((a) => (
-                      <button key={a.label} onClick={a.run} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] text-muted hover:bg-white/[0.06] hover:text-ink">
+                      <button
+                        key={a.label}
+                        onClick={a.run}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] text-muted hover:bg-white/[0.06] hover:text-ink"
+                      >
                         <a.icon className="size-4" />
                         {a.label}
                       </button>
@@ -229,13 +308,23 @@ export default function CommandPalette() {
                   {messages.map((m, i) =>
                     m.role === "user" ? (
                       <div key={i} className="flex justify-end">
-                        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-white/[0.07] px-4 py-2.5 text-[14px] text-ink">{m.content}</p>
+                        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-white/[0.07] px-4 py-2.5 text-[14px] text-ink">
+                          {m.content}
+                        </p>
                       </div>
                     ) : (
                       <div key={i} className="flex gap-3">
-                        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-accent font-display text-[12px] font-bold text-accent-ink">S</span>
-                        <div className={`min-w-0 flex-1 text-[14px] leading-relaxed ${m.error ? "text-muted" : "text-ink/85"}`}>
-                          {m.content ? <Answer text={m.content} /> : <span className="inline-block h-4 w-2 animate-pulse bg-accent" />}
+                        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-accent font-display text-[12px] font-bold text-accent-ink">
+                          S
+                        </span>
+                        <div
+                          className={`min-w-0 flex-1 text-[14px] leading-relaxed ${m.error ? "text-muted" : "text-ink/85"}`}
+                        >
+                          {m.content ? (
+                            <Answer text={m.content} />
+                          ) : (
+                            <span className="inline-block h-4 w-2 animate-pulse bg-accent" />
+                          )}
                         </div>
                       </div>
                     ),
@@ -245,7 +334,7 @@ export default function CommandPalette() {
             </div>
 
             <div className="flex items-center justify-between border-t border-white/[0.07] px-5 py-3 font-mono text-[10px] text-dim">
-              <span>Powered by Google Gemini · answers come from my portfolio</span>
+              <span>Google Gemini · Answers based on my portfolio</span>
               <span className="flex items-center gap-1">
                 <CornerDownLeft className="size-3" /> send
               </span>

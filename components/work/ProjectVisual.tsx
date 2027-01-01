@@ -6,7 +6,7 @@ import type { Project } from "@/lib/content";
 // Illustrations for case studies that are code, infrastructure or still waiting
 // on screenshots. Screenshot-based projects render a gallery instead.
 
-const panel = "h-full w-full overflow-hidden rounded-2xl border border-line bg-[#0e0e10]";
+const panel = "project-technical-visual h-full w-full overflow-hidden rounded-2xl border border-line bg-[#0e0e10]";
 
 /* ---------- MCP terminal ---------- */
 

@@ -3,134 +3,376 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
-import Heading from "@/components/ui/Heading";
-import { ARCHIVE, PROJECTS, SITE } from "@/lib/content";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Workflow,
+  Sparkles,
+  Database,
+  Globe,
+  Bot,
+  Code2,
+} from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ARCHIVE, PROJECTS } from "@/lib/content";
 
-// A preview card that eases after the pointer while a project row is hovered.
-function HoverPreview({ active }: { active: number | null }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
+gsap.registerPlugin(ScrollTrigger);
 
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      pos.current.tx = e.clientX;
-      pos.current.ty = e.clientY;
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    let raf = 0;
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      const p = pos.current;
-      p.x += (p.tx - p.x) * 0.14;
-      p.y += (p.ty - p.y) * 0.14;
-      if (ref.current) ref.current.style.transform = `translate3d(${p.x + 28}px, ${p.y - 140}px, 0)`;
-    };
-    loop();
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-    };
-  }, []);
+const featured = [
+  {
+    slug: "marketing-mcp-servers",
+    title: "AI with real-world reach.",
+    kind: "AI engineering / MCP",
+    description:
+      "Connecting AI assistants to Google Ads, analytics, and CallRail. Real tools, live data, and deliberate safeguards.",
+    theme: "mcp",
+    outcome: "From a conversation to a connected marketing stack.",
+    tags: ["TypeScript", "MCP", "OAuth 2.1"],
+  },
+  {
+    slug: "dococlock-healthcare-platform",
+    title: "Less waiting. More care.",
+    kind: "Full-stack product / Healthcare",
+    description:
+      "A multi-role healthcare platform that brings appointments, doctor dashboards, and live queues into one clear experience.",
+    theme: "health",
+    outcome: "One connected journey for patients and doctors.",
+    tags: ["React", "Supabase", "Capacitor"],
+    image: "/img/cases/dococlock-doctor-dashboard.jpg",
+  },
+  {
+    slug: "programmatic-seo-lead-generation",
+    title: "A stronger web foundation.",
+    kind: "Web development / Technical SEO",
+    description:
+      "Legacy websites rebuilt in Next.js, with an architecture designed for speed, search visibility, and growth.",
+    theme: "web",
+    outcome: "646 static routes. One carefully mapped migration.",
+    tags: ["Next.js", "TypeScript", "Technical SEO"],
+    image: "/img/cases/itz-digital.jpg",
+  },
+  {
+    slug: "ai-blog-content-engine",
+    title: "Good systems do the heavy lifting.",
+    kind: "AI automation / Custom WordPress",
+    description:
+      "An end-to-end publishing engine connecting n8n, Gemini, and custom WordPress plugins across multiple websites.",
+    theme: "automation",
+    outcome: "From a scheduled idea to a published story.",
+    tags: ["n8n", "Gemini", "WordPress"],
+  },
+];
 
+function SystemArt({ automation = false }: { automation?: boolean }) {
+  const nodes = automation
+    ? [
+        { text: "n8n", Icon: Workflow },
+        { text: "Gemini", Icon: Sparkles },
+        { text: "WordPress", Icon: Globe },
+        { text: "Content", Icon: Database },
+      ]
+    : [
+        { text: "Google Ads", Icon: Globe },
+        { text: "CallRail", Icon: Workflow },
+        { text: "Analytics", Icon: Database },
+        { text: "AI assistants", Icon: Bot },
+      ];
   return (
-    <div ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-30 hidden [@media(hover:hover)_and_(min-width:1024px)]:block">
-      <div
-        className={`relative h-[240px] w-[360px] overflow-hidden rounded-2xl bg-surface-2 shadow-2xl shadow-black/60 transition-[opacity,transform] duration-500 ease-out-expo ${
-          active === null ? "scale-90 opacity-0" : "scale-100 opacity-100"
-        }`}
+    <div className={`system-art ${automation ? "system-automation" : ""}`}>
+      <span className="system-caption">
+        {automation ? "The publishing engine" : "Connected intelligence"}
+      </span>
+      <svg
+        className="system-lines"
+        viewBox="0 0 600 440"
+        fill="none"
+        aria-hidden="true"
       >
-        {PROJECTS.map((p, i) => (
-          <div key={p.slug} className={`absolute inset-0 transition-opacity duration-300 ${active === i ? "opacity-100" : "opacity-0"}`}>
-            {p.shots[0] ? (
-              <Image src={p.shots[0].src} alt="" fill sizes="360px" className="object-cover object-top" />
-            ) : (
-              <div className="flex h-full flex-col justify-between bg-accent p-6 text-accent-ink">
-                <span className="font-mono text-[12px] uppercase tracking-[0.14em]">{p.category}</span>
-                <span className="display text-[30px] leading-[0.95]">{p.title}</span>
-              </div>
-            )}
-          </div>
-        ))}
+        <path
+          d="M130 100L300 220L470 100M130 340L300 220L470 340"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <circle
+          cx="300"
+          cy="220"
+          r="120"
+          stroke="currentColor"
+          strokeDasharray="3 9"
+        />
+        <circle cx="300" cy="220" r="165" stroke="currentColor" opacity=".3" />
+      </svg>
+      <div className="system-core">
+        {automation ? (
+          <Workflow size={44} strokeWidth={1.2} />
+        ) : (
+          <span>
+            mcp<span className="core-dot">.</span>
+          </span>
+        )}
+        <small>{automation ? "Orchestrate" : "Connect"}</small>
+      </div>
+      {nodes.map(({ text, Icon }, i) => (
+        <div key={text} className={`system-node system-node-${i}`}>
+          <Icon size={20} strokeWidth={1.5} />
+          <span>{text}</span>
+        </div>
+      ))}
+      <div className="system-status">
+        <span />{" "}
+        {automation
+          ? "Schedule. Generate. Publish."
+          : "Tools + data + human intent"}
       </div>
     </div>
   );
 }
 
 export default function Work() {
-  const [active, setActive] = useState<number | null>(null);
-
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const [current, setCurrent] = useState(0);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return;
+    const mm = gsap.matchMedia();
+    mm.add(
+      "(min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const distance = () =>
+          Math.max(
+            0,
+            track.scrollWidth -
+              window.innerWidth +
+              Math.max(28, window.innerWidth * 0.04),
+          );
+        const resize = () => {
+          section.style.height = `${distance() + window.innerHeight}px`;
+        };
+        resize();
+        const tween = gsap.to(track, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.65,
+            invalidateOnRefresh: true,
+            onRefreshInit: resize,
+            onUpdate: (self) => {
+              setCurrent(Math.min(3, Math.round(self.progress * 3)));
+              if (progressRef.current)
+                progressRef.current.style.transform = `scaleX(${0.25 + self.progress * 0.75})`;
+            },
+          },
+        });
+        triggerRef.current = tween.scrollTrigger ?? null;
+        return () => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+          gsap.set(track, { clearProps: "transform" });
+          section.style.height = "";
+          triggerRef.current = null;
+        };
+      },
+    );
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts.ready.then(refresh);
+    return () => mm.revert();
+  }, []);
+  const go = (index: number, behavior: ScrollBehavior = "smooth") => {
+    const trigger = triggerRef.current;
+    if (trigger)
+      window.scrollTo({
+        top: trigger.start + (trigger.end - trigger.start) * (index / 3),
+        behavior,
+      });
+    else
+      trackRef.current?.children[index]?.scrollIntoView({
+        behavior,
+        block: "center",
+      });
+  };
   return (
-    <section id="work" aria-labelledby="work-title" className="mx-auto max-w-[1440px] px-5 py-28 md:px-10 md:py-40">
-      <Heading
-        id="work-title"
-        index="02"
-        label="Selected work"
-        title={
-          <>
-            Case studies, from <span className="text-accent">MCP servers</span> to WordPress plugins.
-          </>
-        }
-        intro="Each project has its own page with the architecture behind it. Hover a row for a preview."
-      />
-
-      <ol className="border-t border-line" onPointerLeave={() => setActive(null)}>
-        {PROJECTS.map((p, i) => (
-          <li key={p.slug} className="reveal border-b border-line" style={{ ["--d" as string]: `${(i % 4) * 40}ms` }}>
-            <Link
-              href={`/work/${p.slug}`}
-              onPointerEnter={() => setActive(i)}
-              onFocus={() => setActive(i)}
-              onBlur={() => setActive(null)}
-              className="group grid items-baseline gap-3 py-9 md:grid-cols-12 md:gap-8 md:py-11"
-            >
-              <span className="font-mono text-[13px] text-dim transition-colors group-hover:text-accent md:col-span-1">{p.index}</span>
-              <div className="md:col-span-7">
-                <h3 className="display text-[30px] transition-colors duration-300 group-hover:text-accent md:text-[44px]">{p.title}</h3>
-                <p className="mt-3 max-w-[620px] text-[15px] leading-relaxed text-muted">{p.summary}</p>
-              </div>
-              <p className="label md:col-span-3 md:text-right">{p.category}</p>
-              <span className="hidden justify-self-end md:col-span-1 md:block">
-                <span className="grid size-11 place-items-center rounded-full border border-line transition duration-500 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink">
-                  <ArrowUpRight className="size-4" />
-                </span>
+    <>
+      <section
+        id="work"
+        ref={sectionRef}
+        className="work-journey"
+        aria-labelledby="work-title"
+      >
+        <div className="work-sticky">
+          <div className="work-heading shell">
+            <div>
+              <p className="eyebrow">Selected work / Ideas made real</p>
+              <h2 id="work-title" className="section-title">
+                A little <em>proof.</em>
+              </h2>
+            </div>
+            <div className="journey-controls">
+              <span className="eyebrow journey-hint">
+                Keep scrolling to explore
               </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-      <HoverPreview active={active} />
-
-      <div className="mt-28">
-        <div className="reveal mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h3 className="display text-[36px] md:text-[52px]">More client websites</h3>
-          <p className="label">Design · Development · SEO</p>
-        </div>
-        <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {ARCHIVE.map((a, i) => (
-            <li key={a.name} className="reveal" style={{ ["--d" as string]: `${(i % 4) * 60}ms` }}>
-              <a href={a.href} target="_blank" rel="noopener" className="group block">
-                <div className="relative aspect-[10/7] overflow-hidden rounded-2xl bg-surface">
-                  <Image
-                    src={a.img}
-                    alt={`${a.name} website by ${SITE.name}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.05]"
-                  />
+              <button
+                onClick={() => go(Math.max(0, current - 1))}
+                disabled={current === 0}
+                aria-label="Previous project"
+              >
+                <ChevronLeft size={19} />
+              </button>
+              <button
+                onClick={() => go(Math.min(3, current + 1))}
+                disabled={current === 3}
+                aria-label="Next project"
+              >
+                <ChevronRight size={19} />
+              </button>
+            </div>
+          </div>
+          <div ref={trackRef} className="project-track">
+            {featured.map((project, index) => (
+              <article
+                key={project.slug}
+                className={`feature-card feature-${project.theme}`}
+              >
+                <div className="feature-visual">
+                  {project.image ? (
+                    <div className="project-browser">
+                      <div className="browser-bar">
+                        <span />
+                        <span />
+                        <span />
+                        <p>
+                          {project.theme === "health"
+                            ? "DocOclock / Doctor workspace"
+                            : "ITZ Digital / A new foundation"}
+                        </p>
+                      </div>
+                      <div className="browser-image">
+                        <Image
+                          src={project.image}
+                          alt={
+                            project.theme === "health"
+                              ? "DocOclock doctor dashboard showing appointment management"
+                              : "ITZ Digital corporate website rebuilt in Next.js"
+                          }
+                          fill
+                          sizes="(max-width: 999px) 90vw, 50vw"
+                          className="object-cover object-top"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <SystemArt automation={project.theme === "automation"} />
+                  )}
                 </div>
-                <div className="mt-4 flex items-start justify-between gap-3">
+                <div className="feature-copy">
+                  <p className="eyebrow">{project.kind}</p>
                   <div>
-                    <p className="text-[17px] font-medium tracking-tight">{a.name}</p>
-                    <p className="mt-1 text-[13px] text-dim">{a.type}</p>
+                    <h3>{project.title}</h3>
+                    <p className="feature-description">{project.description}</p>
                   </div>
-                  <ArrowUpRight className="mt-1 size-4 text-dim transition group-hover:rotate-45 group-hover:text-accent" />
+                  <div>
+                    <p className="feature-outcome">{project.outcome}</p>
+                    <div className="feature-tags">
+                      {project.tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+                    <Link
+                      href={`/work/${project.slug}`}
+                      className="case-link"
+                      onFocus={() => go(index, "instant")}
+                    >
+                      Explore the case study <Plus size={18} />
+                    </Link>
+                  </div>
                 </div>
-              </a>
-            </li>
+              </article>
+            ))}
+          </div>
+          <div className="journey-footer shell" aria-hidden="true">
+            <span>Ideas. Architecture. Execution.</span>
+            <div className="journey-progress">
+              <span ref={progressRef} />
+            </div>
+            <span>{String(current + 1).padStart(2, "0")} / 04</span>
+          </div>
+        </div>
+      </section>
+      <section
+        className="project-index shell section-space"
+        aria-labelledby="index-title"
+      >
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Beyond the highlights</p>
+            <h2 id="index-title" className="section-title">
+              A few more moving parts.
+            </h2>
+          </div>
+          <p>
+            Different challenges.
+            <br />
+            The same attention to detail.
+          </p>
+        </div>
+        <div className="index-list">
+          {PROJECTS.filter(
+            (project) => !featured.some((f) => f.slug === project.slug),
+          ).map((project) => (
+            <Link
+              key={project.slug}
+              href={`/work/${project.slug}`}
+              className="index-row reveal"
+            >
+              <Code2 size={20} strokeWidth={1.3} />
+              <h3>{project.title}</h3>
+              <span>{project.category.split(" · ")[0]}</span>
+              <Plus size={20} />
+            </Link>
           ))}
-        </ul>
-      </div>
-    </section>
+        </div>
+        <div className="client-work">
+          <p className="eyebrow">
+            Across brands, businesses &amp; ambitious teams
+          </p>
+          <div className="client-grid">
+            {ARCHIVE.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="client-project reveal"
+              >
+                <div className="client-image">
+                  <div className="client-shot">
+                    <Image
+                      src={item.img}
+                      alt={`${item.name}, selected website work`}
+                      fill
+                      sizes="(max-width: 700px) 44vw, (max-width: 1200px) 45vw, 540px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <h3>{item.name}</h3>
+                  <Plus size={16} />
+                </div>
+                <p>{item.type}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

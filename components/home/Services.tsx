@@ -1,79 +1,196 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import Heading from "@/components/ui/Heading";
-import { MARQUEE, SERVICES } from "@/lib/content";
+"use client";
 
-function Star() {
+import { useState } from "react";
+import { Code2, Workflow, Search, Users, Plus, Minus } from "lucide-react";
+import { MARQUEE, STATS } from "@/lib/content";
+
+export function Marquee() {
   return (
-    <svg viewBox="0 0 24 24" className="size-[0.6em] shrink-0" fill="currentColor" aria-hidden>
-      <path d="M12 0l2.6 8.4L24 12l-9.4 3.6L12 24l-2.6-8.4L0 12l9.4-3.6z" />
-    </svg>
+    <section
+      id="intro"
+      className="intro-section shell section-space"
+      aria-labelledby="intro-title"
+    >
+      <div className="intro-heading">
+        <p className="eyebrow">A creative mind. An engineering foundation.</p>
+        <h2 id="intro-title" className="intro-title reveal">
+          The big picture.
+          <br />
+          And every <span className="blue-text">little detail.</span>
+        </h2>
+        <p className="intro-description reveal">
+          From the first interaction to the infrastructure behind it. I connect
+          design, full-stack development, and practical AI to build digital
+          experiences with purpose.
+        </p>
+      </div>
+      <dl className="intro-stats">
+        {STATS.map((stat, index) => (
+          <div key={stat.label} className="reveal">
+            <dt>{stat.label}</dt>
+            <dd>
+              {stat.value}
+              {index === 0 && <span>+</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
-export function Marquee() {
-  const items = [...MARQUEE, ...MARQUEE];
+const expertise = [
+  {
+    title: "Web experiences & platforms",
+    subtitle: "Built to feel right. Engineered to last.",
+    body: "Thoughtful interfaces with serious engineering underneath. Fast Next.js websites, full-stack applications, custom WordPress plugins, and e-commerce experiences, from the database to the final interaction.",
+    tags: [
+      "Next.js / React",
+      "TypeScript",
+      "WordPress / PHP",
+      "Laravel",
+      "PostgreSQL",
+    ],
+    Icon: Code2,
+    word: "Build",
+    nodes: ["Interface", "Application", "Database", "Infrastructure"],
+  },
+  {
+    title: "AI systems & automation",
+    subtitle: "Less busywork. More possibility.",
+    body: "AI that connects to the tools your business uses. Custom MCP servers, practical Gemini integrations, and publishing workflows with clear safeguards and human oversight.",
+    tags: ["MCP servers", "Gemini API", "n8n", "REST APIs", "Google Cloud"],
+    Icon: Workflow,
+    word: "Connect",
+    nodes: ["Intent", "Intelligence", "Tools", "Outcome"],
+  },
+  {
+    title: "Technical SEO & performance",
+    subtitle: "Make a faster, more findable foundation.",
+    body: "Technical SEO woven into the build. Core Web Vitals, structured data, programmatic pages, and carefully mapped WordPress-to-Next.js migrations that respect existing content and URLs.",
+    tags: [
+      "Core Web Vitals",
+      "Schema.org",
+      "Search Console",
+      "URL mapping",
+      "Next.js",
+    ],
+    Icon: Search,
+    word: "Grow",
+    nodes: ["Discover", "Understand", "Experience", "Measure"],
+  },
+  {
+    title: "Technical direction & leadership",
+    subtitle: "The clarity to move a whole team forward.",
+    body: "A hands-on development partner for agencies and product teams. Architecture, code reviews, launch coordination, infrastructure, and a practical plan to get complex work over the line.",
+    tags: [
+      "Team leadership",
+      "Architecture",
+      "Code review",
+      "Delivery",
+      "Cloudflare",
+    ],
+    Icon: Users,
+    word: "Lead",
+    nodes: ["Direction", "People", "Process", "Delivery"],
+  },
+];
+
+export default function Services() {
+  const [active, setActive] = useState(0);
+  const item = expertise[active];
   return (
-    // The outer wrapper clips the tilted band so it can bleed past the edges without widening the page.
-    <div className="overflow-hidden py-8">
-      <div className="-mx-4 -rotate-[1.5deg] overflow-hidden bg-accent py-5 text-accent-ink md:py-7" aria-label="Specialities">
-        <div className="marquee-track flex w-max items-center gap-10 whitespace-nowrap">
-          {items.map((m, i) => (
-            <span key={i} className="display flex items-center gap-10 text-[36px] uppercase md:text-[56px]" aria-hidden={i >= MARQUEE.length}>
-              {m}
-              <Star />
+    <section
+      id="services"
+      className="expertise-section section-space"
+      aria-labelledby="services-title"
+    >
+      <div className="shell">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">What I bring to the table</p>
+            <h2 id="services-title" className="section-title">
+              Built with range.
+              <br />
+              Delivered with depth.
+            </h2>
+          </div>
+          <p>
+            One partner who understands
+            <br />
+            how the pieces fit together.
+          </p>
+        </div>
+        <div className="expertise-layout">
+          <div className="expertise-art" aria-hidden="true">
+            <div className="expertise-orbit orbit-one" />
+            <div className="expertise-orbit orbit-two" />
+            <div className="expertise-center" key={item.word}>
+              <item.Icon size={34} strokeWidth={1.1} />
+              <span>
+                {item.word}
+                <i>.</i>
+              </span>
+            </div>
+            <div className="expertise-node-list">
+              {item.nodes.map((node, i) => (
+                <span
+                  key={node}
+                  className={`expertise-node expertise-node-${i}`}
+                >
+                  {node}
+                </span>
+              ))}
+            </div>
+            <span className="expertise-art-caption">
+              Every part serves the whole.
+            </span>
+          </div>
+          <div className="expertise-list">
+            {expertise.map((entry, i) => (
+              <div
+                key={entry.title}
+                className={`expertise-item ${active === i ? "expertise-active" : ""}`}
+              >
+                <h3>
+                  <button
+                    id={`expertise-tab-${i}`}
+                    aria-expanded={active === i}
+                    aria-controls={`expertise-panel-${i}`}
+                    onClick={() => setActive(i)}
+                  >
+                    <span>{entry.title}</span>
+                    {active === i ? <Minus size={20} /> : <Plus size={20} />}
+                  </button>
+                </h3>
+                <div
+                  id={`expertise-panel-${i}`}
+                  role="region"
+                  aria-labelledby={`expertise-tab-${i}`}
+                  hidden={active !== i}
+                >
+                  <p className="expertise-subtitle">{entry.subtitle}</p>
+                  <p className="expertise-body">{entry.body}</p>
+                  <div className="expertise-tags">
+                    {entry.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="expertise-ribbon" aria-hidden="true">
+        <div className="marquee-track">
+          {[...MARQUEE.slice(0, 5), ...MARQUEE.slice(0, 5)].map((word, i) => (
+            <span key={i}>
+              {word}
+              <i>✳</i>
             </span>
           ))}
         </div>
-      </div>
-    </div>
-  );
-}
-
-export default function Services() {
-  return (
-    <section id="services" aria-labelledby="services-title" className="mx-auto max-w-[1440px] px-5 py-28 md:px-10 md:py-40">
-      <Heading
-        id="services-title"
-        index="01"
-        label="Services"
-        title={
-          <>
-            Web development that ships, <span className="text-accent">ranks</span> and scales.
-          </>
-        }
-        intro="One developer who can take a product from the database schema to launch-day traffic, then keep it fast, findable and maintainable."
-      />
-
-      <ol className="border-t border-line">
-        {SERVICES.map((s, i) => (
-          <li key={s.id} className="reveal group border-b border-line" style={{ ["--d" as string]: `${i * 40}ms` }}>
-            <article className="grid gap-5 py-10 transition-colors duration-500 md:grid-cols-12 md:gap-8 md:py-12">
-              <span className="font-mono text-[13px] text-accent md:col-span-1 md:pt-3">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="display text-[34px] transition-transform duration-500 ease-out-expo group-hover:translate-x-2 md:col-span-5 md:text-[48px]">
-                {s.title}
-              </h3>
-              <div className="md:col-span-6">
-                <p className="max-w-[560px] text-[16px] leading-relaxed text-muted">{s.body}</p>
-                <ul className="mt-5 flex flex-wrap gap-2" aria-label={`${s.title} technologies`}>
-                  {s.tags.map((t) => (
-                    <li key={t} className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-ink/80">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          </li>
-        ))}
-      </ol>
-
-      <div className="reveal mt-12 flex flex-wrap items-center justify-between gap-6">
-        <p className="max-w-[520px] text-[16px] text-muted">Not sure which one fits? Describe the problem and I will suggest the simplest thing that works.</p>
-        <Link href="/#contact" className="group inline-flex items-center gap-2 text-[16px] font-medium">
-          <span className="link">Tell me about your project</span>
-          <ArrowUpRight className="size-4 text-accent transition-transform group-hover:rotate-45" />
-        </Link>
       </div>
     </section>
   );

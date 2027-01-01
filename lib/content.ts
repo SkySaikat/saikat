@@ -1,5 +1,5 @@
-// Single source of truth for every word and asset on the site.
-// To add a project, screenshot, service or FAQ, edit this file only.
+// Shared profile data, project archive, services, FAQs and structured content.
+// Edit project details here; presentation copy lives in the home components.
 // House rule: no em dashes anywhere in copy.
 
 export const SITE = {
@@ -56,9 +56,9 @@ export const SITE = {
 };
 
 export const STATS = [
-  { value: "6+", label: "Years building for the web" },
+  { value: "6", label: "Years building for the web" },
   { value: "9", label: "Case studies on this site" },
-  { value: "646", label: "Static routes in one Next.js migration" },
+  { value: "646", label: "Routes in one Next.js migration" },
   { value: "3", label: "Continents of clients" },
 ];
 
